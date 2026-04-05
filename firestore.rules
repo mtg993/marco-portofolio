@@ -1,0 +1,112 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: about
+    // Document ID: me
+    // Fields:
+    //   - content: string (required)
+    //   - objective: string (required)
+    //
+    // Collection: experiences
+    // Document ID: auto-generated
+    // Fields:
+    //   - title: string (required)
+    //   - company: string (required)
+    //   - location: string (required)
+    //   - description: string (required)
+    //   - color: string (required)
+    //   - order: number (required)
+    //
+    // Collection: projects
+    // Document ID: auto-generated
+    // Fields:
+    //   - title: string (required)
+    //   - description: string (required)
+    //   - image: string (required)
+    //   - order: number (required)
+    //
+    // Collection: skills
+    // Document ID: auto-generated
+    // Fields:
+    //   - category: string (required)
+    //   - icon: string (required)
+    //   - name: string (required)
+    //   - level: number (required)
+    //   - order: number (required)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (request.auth.token.email == "marcogontay@gmail.com" && request.auth.token.email_verified == true);
+    }
+
+    function isValidAboutMe(data) {
+      return data.keys().hasAll(['content', 'objective']) &&
+             data.content is string && data.content.size() < 5000 &&
+             data.objective is string && data.objective.size() < 1000;
+    }
+
+    function isValidExperience(data) {
+      return data.keys().hasAll(['title', 'company', 'location', 'description', 'color', 'order']) &&
+             data.title is string && data.title.size() < 100 &&
+             data.company is string && data.company.size() < 100 &&
+             data.location is string && data.location.size() < 100 &&
+             data.description is string && data.description.size() < 2000 &&
+             data.color is string && data.color.size() < 50 &&
+             data.order is number;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll(['title', 'description', 'image', 'order']) &&
+             data.title is string && data.title.size() < 100 &&
+             data.description is string && data.description.size() < 2000 &&
+             data.image is string && data.image.size() < 500 &&
+             data.order is number;
+    }
+
+    function isValidSkill(data) {
+      return data.keys().hasAll(['category', 'icon', 'name', 'level', 'order']) &&
+             data.category is string && data.category.size() < 50 &&
+             data.icon is string && data.icon.size() < 50 &&
+             data.name is string && data.name.size() < 100 &&
+             data.level is number && data.level >= 0 && data.level <= 100 &&
+             data.order is number;
+    }
+
+    // ===============================================================
+    // Match Rules
+    // ===============================================================
+
+    match /about/me {
+      allow read: if true;
+      allow write: if isAdmin() && isValidAboutMe(request.resource.data);
+    }
+
+    match /experiences/{experienceId} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidExperience(request.resource.data);
+    }
+
+    match /projects/{projectId} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidProject(request.resource.data);
+    }
+
+    match /skills/{skillId} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidSkill(request.resource.data);
+    }
+  }
+}

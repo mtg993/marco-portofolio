@@ -1,0 +1,75 @@
+{
+  "entities": {
+    "AboutMe": {
+      "title": "AboutMe",
+      "description": "Bio and objective information",
+      "type": "object",
+      "properties": {
+        "content": { "type": "string" },
+        "objective": { "type": "string" }
+      },
+      "required": ["content", "objective"]
+    },
+    "Experience": {
+      "title": "Experience",
+      "description": "Education and work history",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "company": { "type": "string" },
+        "location": { "type": "string" },
+        "description": { "type": "string" },
+        "color": { "type": "string" },
+        "order": { "type": "number" }
+      },
+      "required": ["title", "company", "location", "description", "color", "order"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Portfolio projects",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "type": { "type": "string" },
+        "description": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "image": { "type": "string" },
+        "link": { "type": "string" },
+        "github": { "type": "string" },
+        "order": { "type": "number" }
+      },
+      "required": ["title", "description", "image", "order"]
+    },
+    "Skill": {
+      "title": "Skill",
+      "description": "Technical, creative, and communication skills",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string" },
+        "icon": { "type": "string" },
+        "name": { "type": "string" },
+        "level": { "type": "number" },
+        "order": { "type": "number" }
+      },
+      "required": ["category", "icon", "name", "level", "order"]
+    }
+  },
+  "firestore": {
+    "/about/me": {
+      "schema": "AboutMe",
+      "description": "Single document for about me info"
+    },
+    "/experiences": {
+      "schema": "Experience",
+      "description": "Collection of experiences"
+    },
+    "/projects": {
+      "schema": "Project",
+      "description": "Collection of projects"
+    },
+    "/skills": {
+      "schema": "Skill",
+      "description": "Collection of skills"
+    }
+  }
+}
